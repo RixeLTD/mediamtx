@@ -75,6 +75,8 @@ func seekAndMux(
 		dts := startOffset
 		prevInit := firstInit
 
+		buf := newBufReaderBuffer()
+
 		// skip the parts before the requested start instead of reading all of them
 		if startOffset < 0 && !seekDisabled {
 			err := seekToStart(f, firstInit.Tracks, -startOffset)
@@ -83,7 +85,7 @@ func seekAndMux(
 			}
 		}
 
-		segmentDuration, err := segmentFMP4MuxParts(ctx, f, dts, duration, firstInit.Tracks, m)
+		segmentDuration, err := segmentFMP4MuxParts(ctx, newBufReader(f, buf), dts, duration, firstInit.Tracks, m)
 		if err != nil {
 			return err
 		}
@@ -118,7 +120,7 @@ func seekAndMux(
 				dts = seg.Start.Sub(start) // this is positive
 			}
 
-			segmentDuration, err = segmentFMP4MuxParts(ctx, f, dts, duration, firstInit.Tracks, m)
+			segmentDuration, err = segmentFMP4MuxParts(ctx, newBufReader(f, buf), dts, duration, firstInit.Tracks, m)
 			if err != nil {
 				return err
 			}
